@@ -29,7 +29,7 @@ The owner is the person who made the request. Every question and approval below 
 ## DAGs
 
 Build every DAG per `references/dag-construction.md`. Run each with `mass-ulw` under its phase's goal: atomic tasks become nodes and execution dependencies become `dependsOn`.
-Every part with parallelism is a DAG, and a DAG that ends in a PR is reviewed once, by the PR review. Fixes after a review are a DAG too; a fix confined to one file or one root cause needs no DAG: make it, confirm it and commit it.
+Every part with parallelism is a DAG, and a DAG that ends in a PR, or in the next review round, adds no end-review node: that review is its end review. Any other DAG ends with one review node that reads the last stage's results and re-runs a check only when a result is missing or doubtful; a one-stage DAG adds no such node, because the work that consumes its result checks it. Fixes after a review are a DAG too; a fix confined to one file or one root cause needs no DAG: make it, confirm it and commit it.
 
 ## Nodes, run files and commits
 
@@ -68,7 +68,7 @@ Add a new test only when a requirement line asks for one or no existing test or 
 - The PR body carries the plan (the definition from Workflow step 1 and the goals) and the evidence: commands, exit codes, results and unverified items. Keep no receipts or ledger of your own; a row skill's own records stay with that skill.
 - Work that changes no repository ends with a result report file instead: where the request says, else under the session's git-ignored `.omo/`. Give its path to the owner. It holds the result or names the files that do, carries the same evidence and gets the same review. Below, "the PR" includes it, except that a report has no merge.
 - Every PR goes to the PR reviewer, which reviews until APPROVED. There is no round cap; APPROVED is the only end.
-- Every reviewer runs in its own disposable clone of the PR head, never with the author's worktree as its working directory.
+- Every reviewer runs in its own disposable clone of the PR head, never with the author's worktree as its working directory; a result report has neither a PR head nor an author worktree.
 - Round 1 reviews the whole PR and lists every problem at once. Before fixing, check each cited problem against A and B; one that fails them is not fixed, and its reason goes into the next round's request. Fixes go back through the Workflow (see DAGs), ending in the next round. Fix each problem at its root cause; when a re-check finds the same problem or a problem made by an earlier fix, undo that earlier fix and redo it at the layer that owns the data instead of adding another patch. From round 2 on, only the fixed parts are reviewed; there is no final full review. A re-check reports only on the fixed parts; a new finding outside them counts only if it is an unmet requirement line.
 - A blocker needs proof (a command that reproduces it, or the exact path and line) and is one of:
   - A. a plan violation: an unmet requirement or a broken must-hold condition the plan lists;
