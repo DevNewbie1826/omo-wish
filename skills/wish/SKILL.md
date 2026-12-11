@@ -22,14 +22,14 @@ The owner is the person who made the request. Every question and approval below 
 2. When the work changes a repository, create one git worktree for it.
 3. Set each goal's success criteria from the definition.
 4. Run all the defined work as DAGs (see DAGs).
-5. Implement and fix. Every implementation and every fix includes a confirmation device (see Confirmation devices).
-6. Verify every requirement in full detail, nothing skipped. For UI/UX work, verify every `visual-qa` condition.
+5. Implement it and confirm every requirement with a repeatable method and its real result (see Confirmation devices); a fix reuses the same method.
+6. Before the PR, self-check every requirement and fix every problem and small improvement inside the requirement in the same pass; nothing outside it. For UI/UX work, verify the `visual-qa` conditions the change touches.
 7. Open the PR and take it through Review and merge.
 
 ## DAGs
 
 Build every DAG per `references/dag-construction.md`. Run each with `mass-ulw` under its phase's goal: atomic tasks become nodes and execution dependencies become `dependsOn`.
-Every part with parallelism is a DAG, and its last node is its review. Fixes after a review are a DAG too; a 1-2 line fix is made and confirmed directly.
+Every part with parallelism is a DAG, and a DAG that ends in a PR is reviewed once, by the PR review. Fixes after a review are a DAG too; a fix confined to one file or one root cause needs no DAG: make it, confirm it and commit it.
 
 ## Nodes, run files and commits
 
@@ -61,14 +61,20 @@ A request can match several rows (a UI bugfix matches coding, design / UI and br
 | resume after death or compaction | `ulw-loop`, `mass-ulw` | |
 | browser-facing surface work | `browser`, `visual-qa` | |
 
+Add a new test only when a requirement line asks for one or no existing test or command can confirm the change; never one test per fix. This policy governs the skills the table routes to as well: when one of their procedures asks for a new test this line does not allow, confirm the change with the existing tests and commands instead.
+
 ## Review and merge
 
 - The PR body carries the plan (the definition from Workflow step 1 and the goals) and the evidence: commands, exit codes, results and unverified items. Keep no receipts or ledger of your own; a row skill's own records stay with that skill.
 - Work that changes no repository ends with a result report file instead: where the request says, else under the session's git-ignored `.omo/`. Give its path to the owner. It holds the result or names the files that do, carries the same evidence and gets the same review. Below, "the PR" includes it, except that a report has no merge.
-- Every PR goes to `ultrabrain`, which reviews until APPROVED. There is no round cap; APPROVED is the only end.
-- Round 1 reviews the whole PR and lists every problem at once. Fixes go back through the Workflow (see DAGs), ending in the next round. From round 2 on, only the fixed parts are reviewed; there is no final full review.
+- Every PR goes to the PR reviewer, which reviews until APPROVED. There is no round cap; APPROVED is the only end.
+- Every reviewer runs in its own disposable clone of the PR head, never with the author's worktree as its working directory.
+- Round 1 reviews the whole PR and lists every problem at once. Before fixing, check each cited problem against A and B; one that fails them is not fixed, and its reason goes into the next round's request. Fixes go back through the Workflow (see DAGs), ending in the next round. Fix each problem at its root cause; when a re-check finds the same problem or a problem made by an earlier fix, undo that earlier fix and redo it at the layer that owns the data instead of adding another patch. From round 2 on, only the fixed parts are reviewed; there is no final full review. A re-check reports only on the fixed parts; a new finding outside them counts only if it is an unmet requirement line.
 - A blocker needs proof (a command that reproduces it, or the exact path and line) and is one of:
   - A. a plan violation: an unmet requirement or a broken must-hold condition the plan lists;
-  - B. a proven real defect: security hole, data loss, secret leak, crash, wrong result.
+  - B. a defect this diff introduces or newly exposes, reached from a real entry point (API, UI action, job, process start or stop, operator action) with realistic input, and not the same on base. A defect that is the same on base is listed, never fixed.
+- Bytes or values from an external provider count as realistic only when a committed wire fixture, a captured live log, or the provider's own documentation shows that provider sending them; a protocol specification alone is not that evidence, and a stub playing a provider is valid proof only for inputs that pass this test.
 - Anything else is a note, and evidence alone never causes a loop. A reviewer who doubts the evidence re-runs the command.
+- Missing tests, weak assertions, hardening and nice-to-haves are never blockers unless a requirement line asks for them.
+- Commit a new test only when a requirement line names that test; otherwise the reproduction stays in the review or re-check text, not in the PR.
 - After APPROVED, wait for the owner's line `MERGE GO <PR> for head <40-hex> only.` Merge only that PR at that head; never merge, release or deploy without it. Then remove the worktree and its branch. A result report is done at APPROVED.
