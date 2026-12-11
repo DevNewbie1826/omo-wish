@@ -87,7 +87,7 @@ A short map. Every rule lives once in the skill, so follow the links for the rea
 6. [Skills per work type](skills/wish/SKILL.md#skills-per-work-type): which skills to read first for each work
    type, and what each is for.
 7. [Review and merge](skills/wish/SKILL.md#review-and-merge): the PR (or, for work that changes no repository, a
-   result report), its ultrabrain review rounds, what blocks, and the wait for MERGE GO.
+   result report), its review rounds, what blocks, and the wait for MERGE GO.
 
 ## Layout
 
