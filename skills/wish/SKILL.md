@@ -29,7 +29,7 @@ The owner is the person who made the request. Every question and approval below 
 ## DAGs
 
 Build every DAG per `references/dag-construction.md`. Run each with `mass-ulw` under its phase's goal: atomic tasks become nodes and execution dependencies become `dependsOn`.
-Every part with parallelism is a DAG, and a DAG that ends in a PR, or in the next review round, adds no end-review node: that review is its end review. Any other DAG ends with one review node that reads the last stage's results and re-runs a check only when a result is missing or doubtful; a one-stage DAG adds no such node, because the work that consumes its result checks it. Fixes after a review are a DAG too; a fix confined to one file or one root cause needs no DAG: make it, confirm it and commit it.
+Every part with parallelism is a DAG, and a DAG that ends in a PR, or in the next review round, adds no end-review node: that review is its end review. Any other DAG ends with one review node that reads the last stage's results and re-runs a check only when a result is missing or doubtful; a one-stage DAG adds no such node, because the work that consumes its result checks it. Fixes after a review are a DAG too; a fix confined to one file or one root cause needs no DAG: make it and confirm it, and commit it when the fix changes a repository.
 
 ## Nodes, run files and commits
 
